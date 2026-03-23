@@ -11,21 +11,18 @@ def ensure_out():
     os.makedirs(OUT_DIR, exist_ok=True)
 
 def sanitize(val: str) -> str:
-    # minimal sanitization for demo purposes
     if val is None:
         return None
     return val.replace("'", "''").strip()
 
 def customer_to_sql(cust_elem) -> str:
-    # BUG: assumes id is an attribute on <customer>, but XML provides <id> sub-element
-    cust_id = sanitize(cust_elem.get("id"))  # <-- BUG HERE
     name_elem = cust_elem.find("name")
     email_elem = cust_elem.find("email")
 
     name = sanitize(name_elem.text if name_elem is not None else None)
     email = sanitize(email_elem.text if email_elem is not None else None)
 
-    # This will fail when cust_id is None (trying to format None or apply constraints)
+    cust_id = sanitize(cust_elem.get("id"))
     if not cust_id:
         raise ValueError("Missing required customer id attribute")
 
